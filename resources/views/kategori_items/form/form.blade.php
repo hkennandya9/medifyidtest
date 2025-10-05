@@ -2,8 +2,8 @@
     @csrf
     @if($method == 'edit')
     <div class="form-group">
-        <label>Kode Barang</label>
-        <input type="text" class="form-control" name="kode_barang" required readonly value="{{$item->kode ?? ''}}">
+        <label>Kode Kategori</label>
+        <input type="text" class="form-control" name="kode_kategori" required readonly value="{{$item->kode ?? ''}}">
     </div>
     @endif
 

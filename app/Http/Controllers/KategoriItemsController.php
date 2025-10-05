@@ -46,9 +46,15 @@ class KategoriItemsController extends Controller
 
     public function singleView($kode)
     {
-        $data['data'] = KategoriItem::where('kode', $kode)->first();
-        return view('kategori_items.single.index', $data);
+        $kategori = KategoriItem::where('kode', $kode)
+            ->with('masterItems')
+            ->first();
+
+        return view('kategori_items.single.index', [
+            'data' => $kategori,
+        ]);
     }
+
 
     public function formSubmit(Request $request, $method, $id = 0)
     {
