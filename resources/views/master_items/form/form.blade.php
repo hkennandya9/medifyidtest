@@ -1,4 +1,4 @@
-<form method="POST">
+<form method="POST" enctype="multipart/form-data">
     @csrf
     @if($method == 'edit')
     <div class="form-group">
@@ -9,29 +9,43 @@
 
     <div class="form-group">
         <label>Nama</label>
-        <input type="text" class="form-control" name="nama" required  value="{{$item->nama ?? ''}}">
+        <input type="text" class="form-control" name="nama" required value="{{$item->nama ?? ''}}">
+    </div>
+
+    @php $selected_kategori = $item->kategori_item_id ?? ''; @endphp
+    <div class="form-group">
+        <label>Kategori Item</label>
+        <select class="form-control" name="kategori_item_id">
+            <option value="">-- Pilih Kategori --</option>
+            @foreach($kategori_items as $kategori)
+            <option value="{{ $kategori->id }}"
+                @if($selected_kategori==$kategori->id) selected @endif>
+                {{ $kategori->nama }}
+            </option>
+            @endforeach
+        </select>
     </div>
 
     <div class="form-group">
         <label>Harga Beli</label>
-        <input type="number" class="form-control" name="harga_beli" required  value="{{$item->harga_beli ?? ''}}">
+        <input type="number" class="form-control" name="harga_beli" required value="{{$item->harga_beli ?? ''}}">
     </div>
 
     <div class="form-group">
         <label>Laba (dalam persen)</label>
-        <input type="number" class="form-control" name="laba" required  value="{{$item->laba ?? ''}}">
+        <input type="number" class="form-control" name="laba" required value="{{$item->laba ?? ''}}">
     </div>
 
     @php $selected = $item->supplier ?? ''; @endphp
     <div class="form-group">
         <label>Supplier</label>
         <select class="form-control" required name="supplier">
-            <option @if($selected == '') selected @endif value="">--Pilih--</option>
-            <option @if($selected == 'Tokopaedi') selected @endif>Tokopaedi</option>
-            <option @if($selected == 'Bukulapuk') selected @endif>Bukulapuk</option>
-            <option @if($selected == 'TokoBagas') selected @endif>TokoBagas</option>
-            <option @if($selected == 'E Commurz') selected @endif>E Commurz</option>
-            <optio @if($selected == 'Blublu') selected @endif>Blublu</option>
+            <option @if($selected=='' ) selected @endif value="">--Pilih--</option>
+            <option @if($selected=='Tokopaedi' ) selected @endif>Tokopaedi</option>
+            <option @if($selected=='Bukulapuk' ) selected @endif>Bukulapuk</option>
+            <option @if($selected=='TokoBagas' ) selected @endif>TokoBagas</option>
+            <option @if($selected=='E Commurz' ) selected @endif>E Commurz</option>
+            <optio @if($selected=='Blublu' ) selected @endif>Blublu</option>
         </select>
     </div>
 
@@ -39,15 +53,75 @@
     <div class="form-group">
         <label>Jenis</label>
         <select class="form-control" required name="jenis">
-            <option @if($selected == '') selected @endif value="">--Pilih--</option>
-            <option @if($selected == 'Obat') selected @endif>Obat</option>
-            <option @if($selected == 'Alkes') selected @endif>Alkes</option>
-            <option @if($selected == 'Matkes') selected @endif>Matkes</option>
-            <optio @if($selected == 'Umum') selected @endif>Umum</option>
-            <optio @if($selected == 'ATK') selected @endif>ATK</option>
+            <option @if($selected=='' ) selected @endif value="">--Pilih--</option>
+            <option @if($selected=='Obat' ) selected @endif>Obat</option>
+            <option @if($selected=='Alkes' ) selected @endif>Alkes</option>
+            <option @if($selected=='Matkes' ) selected @endif>Matkes</option>
+            <option @if($selected=='Umum' ) selected @endif>Umum</option>
+            <option @if($selected=='ATK' ) selected @endif>ATK</option>
         </select>
     </div>
+
+    <div class="form-group">
+        <label>Foto</label>
+
+        <!-- Input File -->
+        <input type="file"
+            class="form-control"
+            name="foto"
+            accept="image/*"
+            id="fotoInput">
+
+        <!-- Hidden input untuk flag hapus -->
+        <input type="hidden" name="remove_foto" id="removeFoto" value="0">
+
+        <!-- Preview -->
+        <div id="previewWrapper" style="margin-top:10px;">
+            @if(!empty($item->foto))
+            <img id="previewImage"
+                src="{{ asset('storage/' . $item->foto) }}"
+                alt="Foto Item"
+                style="max-width:150px; border:1px solid #ddd; border-radius:8px; display:block; margin-bottom:5px;">
+            <button type="button" id="removeBtn" class="btn btn-danger btn-sm">Hapus Foto</button>
+            @else
+            <img id="previewImage" style="max-width:150px; display:none; border:1px solid #ddd; border-radius:8px; margin-bottom:5px;">
+            <button type="button" id="removeBtn" class="btn btn-danger btn-sm" style="display:none;">Hapus Foto</button>
+            @endif
+        </div>
+    </div>
+
 
     <button class="btn btn-primary mt-3">Submit</button>
 
 </form>
+
+<script>
+    const fotoInput = document.getElementById('fotoInput');
+    const previewImage = document.getElementById('previewImage');
+    const removeBtn = document.getElementById('removeBtn');
+    const removeFoto = document.getElementById('removeFoto');
+
+    // Preview saat pilih foto baru
+    fotoInput.addEventListener('change', function(event) {
+        const file = event.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                previewImage.src = e.target.result;
+                previewImage.style.display = 'block';
+                removeBtn.style.display = 'inline-block';
+                removeFoto.value = '0'; // tidak hapus foto
+            }
+            reader.readAsDataURL(file);
+        }
+    });
+
+    // Tombol hapus foto
+    removeBtn.addEventListener('click', function() {
+        previewImage.src = '';
+        previewImage.style.display = 'none';
+        removeBtn.style.display = 'none';
+        fotoInput.value = ''; // kosongkan input file
+        removeFoto.value = '1'; // tandai untuk hapus foto lama
+    });
+</script>

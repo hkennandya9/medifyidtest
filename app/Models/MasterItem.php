@@ -10,4 +10,13 @@ class MasterItem extends Model
 {
     use HasFactory;
     use SoftDeletes;
+
+    protected $fillable = [
+        'foto'
+    ];
+
+    public function kategori()
+    {
+        return $this->belongsTo(KategoriItem::class, 'kategori_item_id');
+    }
 }

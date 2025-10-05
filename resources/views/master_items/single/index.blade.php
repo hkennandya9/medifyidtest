@@ -18,6 +18,12 @@
                             <td>{{$data->nama}}</td>
                         </tr>
                         <tr>
+                            <th>Kategori</th>
+                            <td>:</td>
+                            <td>{{ $data->kategori->nama ?? '-' }}</td>
+                        </tr>
+
+                        <tr>
                             <th>Harga Beli</th>
                             <td>:</td>
                             <td>{{$data->harga_beli}}</td>
@@ -41,6 +47,13 @@
                             <th>Jenis</th>
                             <td>:</td>
                             <td>{{$data->jenis}}</td>
+                        </tr>
+                        <tr>
+                            <td>
+                                @if($data->foto)
+                                <img src="{{ asset('storage/' . $data->foto) }}" alt="Foto Item" width="150">
+                                @endif
+                            </td>
                         </tr>
                     </table>
                     <a class="btn btn-info" href="{{url('master-items/form/edit')}}/{{$data->id}}">Edit</a>
